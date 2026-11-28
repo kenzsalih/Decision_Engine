@@ -377,3 +377,19 @@ Added JSON import and export to the CLI, using the same file format as the web d
 - Unit tests for save/load round trip, missing folders, bad JSON, non-object files, missing files, UTF-8 BOM files (Windows editors), quoted paths and default file names.
 - Ran the CLI end to end: create → save → load with mode 3; missing file; overwrite prompt.
 - A file exported by the CLI imports into the web demo with the same result, and a web-demo export loads in the CLI.
+
+---
+
+## Date: 2026-11-28 (portfolio polish)
+
+Prepared the project for the portfolio after the web demo went live on GitHub Pages.
+
+### Changes made:
+- README now opens with the live demo link, a screenshot of the results and a tests badge, followed by highlights and a quick start.
+- Added a GitHub Actions workflow that runs the test suite on every push (Python 3.9 and 3.12).
+- The JSON fixtures in `tests/validation_tests` and `tests/constraint_filtering_tests` were not used by any test; they now run through the full engine in `tests/test_json_fixtures.py`.
+- Fixed a web demo bug: the "Save as new" button showed even when no saved decision was open, because the button's CSS overrode the `hidden` attribute.
+
+### Testing done:
+- Ran the live site: engine loads; scores match the CLI; limits, error messages, save/reload and export/import work; layout checked at phone width.
+- 51 tests pass locally.

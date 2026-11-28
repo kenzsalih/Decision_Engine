@@ -1,9 +1,31 @@
 # Decision Companion Engine
 
-This project is a domain-agnostic decision engine.  
-The main idea is to compare multiple options across multiple criteria and produce a clear ranked output.
+[![tests](https://github.com/kenzsalih/Decision_Engine/actions/workflows/tests.yml/badge.svg)](https://github.com/kenzsalih/Decision_Engine/actions/workflows/tests.yml)
 
-The goal is not just to calculate a score, but to make the reasoning behind that score fully explainable.
+A deterministic, explainable decision engine written in Python. Compare several options across several criteria, drop the ones that break your hard limits, and get a ranked result that shows exactly how every score was calculated.
+
+**[▶ Try the live demo](https://kenzsalih.github.io/Decision_Engine/web/)** (runs the same Python engine in your browser, nothing to install)
+
+[![Ranked results in the web demo: DigitalOcean first with 0.700, each score split into coloured contributions per criterion](docs/screenshot.png)](https://kenzsalih.github.io/Decision_Engine/web/)
+
+### Highlights
+
+- **Deterministic weighted-sum model.** No randomness and no AI in the scoring: the same input always gives the same output.
+- **Hard limits before scoring.** Options that break a limit are removed first, and normalization only uses the options that remain.
+- **Fully explainable.** Every score is broken down per criterion: raw value, normalized value, weight and contribution.
+- **CLI first, web demo as an extra.** `python main.py` is the main tool; the [web demo](https://kenzsalih.github.io/Decision_Engine/web/) runs the exact same engine through Pyodide.
+- **Save and reuse decisions.** Decisions are saved as JSON files that work in both the CLI and the web demo.
+- **Tested.** 51 automated tests, run on every push with Python 3.9 and 3.12.
+
+### Quick start
+
+```bash
+git clone https://github.com/kenzsalih/Decision_Engine
+cd Decision_Engine
+python main.py
+```
+
+No packages are needed to run it. Details are in the [Installation Guide](#installation-guide) and [How to Run](#how-to-run) below.
 
 ---
 
@@ -96,6 +118,9 @@ Completed:
 - Full explainability breakdown
 - Unit tests for each layer
 - Full pipeline integration tests
+- Interactive CLI with JSON import/export
+- Web demo (Pyodide) with saved decisions and JSON import/export
+- Automated tests on every push (GitHub Actions)
 
 Core deterministic engine is now complete and stable.
 
@@ -105,7 +130,7 @@ Core deterministic engine is now complete and stable.
 
 ### Prerequisites
 
-- Python 3.7 or higher
+- Python 3.9 or higher
 - Git (for cloning the repository)
 
 ### Steps
@@ -123,7 +148,7 @@ Core deterministic engine is now complete and stable.
    python --version
    ```
 
-   Ensure you have Python 3.7 or higher installed.
+   Ensure you have Python 3.9 or higher installed.
 
 3. **No external dependencies required**
 
