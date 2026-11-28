@@ -130,7 +130,7 @@ Core deterministic engine is now complete and stable.
 
 ### Prerequisites
 
-- Python 3.11 or higher
+- Python 3.10 or higher
 - Git (for cloning the repository)
 
 ### Steps
@@ -148,7 +148,7 @@ Core deterministic engine is now complete and stable.
    python --version
    ```
 
-   Ensure you have Python 3.11 or higher installed.
+   Ensure you have Python 3.10 or higher installed.
 
 3. **No external dependencies required**
 
