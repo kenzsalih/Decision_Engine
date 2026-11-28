@@ -15,7 +15,7 @@ A deterministic, explainable decision engine written in Python. Compare several 
 - **Fully explainable.** Every score is broken down per criterion: raw value, normalized value, weight and contribution.
 - **CLI first, web demo as an extra.** `python main.py` is the main tool; the [web demo](https://kenzsalih.github.io/Decision_Engine/web/) runs the exact same engine through Pyodide.
 - **Save and reuse decisions.** Decisions are saved as JSON files that work in both the CLI and the web demo.
-- **Tested.** 51 automated tests, run on every push with Python 3.9 and 3.12.
+- **Tested.** 51 automated tests, run on every push with Python 3.11 and 3.13.
 
 ### Quick start
 
@@ -130,7 +130,7 @@ Core deterministic engine is now complete and stable.
 
 ### Prerequisites
 
-- Python 3.9 or higher
+- Python 3.11 or higher
 - Git (for cloning the repository)
 
 ### Steps
@@ -148,7 +148,7 @@ Core deterministic engine is now complete and stable.
    python --version
    ```
 
-   Ensure you have Python 3.9 or higher installed.
+   Ensure you have Python 3.11 or higher installed.
 
 3. **No external dependencies required**
 

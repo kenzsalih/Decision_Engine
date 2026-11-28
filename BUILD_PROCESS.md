@@ -386,7 +386,7 @@ Prepared the project for the portfolio after the web demo went live on GitHub Pa
 
 ### Changes made:
 - README now opens with the live demo link, a screenshot of the results and a tests badge, followed by highlights and a quick start.
-- Added a GitHub Actions workflow that runs the test suite on every push (Python 3.9 and 3.12).
+- Added a GitHub Actions workflow that runs the test suite on every push (Python 3.11 and 3.13). The first run used 3.9, which failed to install because it is end-of-life and no longer offered on GitHub's runners.
 - The JSON fixtures in `tests/validation_tests` and `tests/constraint_filtering_tests` were not used by any test; they now run through the full engine in `tests/test_json_fixtures.py`.
 - Fixed a web demo bug: the "Save as new" button showed even when no saved decision was open, because the button's CSS overrode the `hidden` attribute.
 
