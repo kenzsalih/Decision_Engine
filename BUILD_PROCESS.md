@@ -307,3 +307,73 @@ Improved the constraint filtering and CLI behaviour.
 All tests produced expected results.  
 
 ---
+---
+
+## Date: 2026-11-28
+
+Review pass: aligned the code with the documentation and hardened the CLI.
+
+### Changes made:
+- Constraint filter now actually uses the documented float tolerance (`EPSILON = 1e-6`).
+- Clarified the constraint rule: any criterion (required or not) can carry constraints; required criteria are additionally excluded from scoring.
+- Validator now checks top-level constraints (from the CLI): the criterion must exist, the operator must suit the criterion type, values must be numeric/boolean, and `between` needs `min <= max`.
+- Validator rejects negative weights, non-numeric weights and duplicate option names.
+- Categorical criteria are rejected with a clear "not supported yet" message instead of failing later in normalization.
+- CLI re-prompts on invalid input instead of crashing, handles Ctrl+C cleanly, and lets the cloud example keep its built-in constraints.
+- Removed the empty `explanation.py` and `orchestrator.py` placeholders; the architecture diagram now shows that explanation comes from `UtilityBreakdown`.
+- Fixed the clone URL in the README and noted that tests need `pytest`.
+
+---
+
+## Date: 2026-11-28 (web demo)
+
+Added a browser demo as an optional extra; the CLI stays the main entry point.
+
+### Design decisions:
+- The website runs the existing Python engine in the browser through Pyodide instead of re-implementing it in JavaScript, so there is one tested source of truth.
+- `web/bridge.py` only calls `run_engine()` and converts the output to JSON (plus a human-readable reason for each eliminated option). The engine itself was not changed.
+- Fully static (HTML/CSS/JS), so it can be hosted for free on GitHub Pages with no server.
+- Limits from the page are sent as top-level constraints, exactly like the CLI.
+
+### Testing done:
+- Cloud example scores in the browser match the CLI engine exactly (DigitalOcean 0.700000, AWS 0.589324, GCP 0.580000, Azure 0.354887).
+- Example with limits removes GCP, Azure and DigitalOcean with correct reasons.
+- Invalid input (empty value, between with min > max) shows the validator's message.
+- Checked layout at phone width and in light and dark mode.
+
+---
+
+## Date: 2026-11-28 (decision history)
+
+Added saved decisions and JSON export/import to the web demo.
+
+### Design decisions:
+- History is stored in the browser's local storage, so the site stays fully static and free to host. The trade-off is that saved decisions belong to one browser on one device.
+- Saved entries and exported files use the engine's JSON input format, not the page's internal state. One loader turns that format back into the form, so examples, saved decisions and imported files all go through the same code.
+- Imported files are checked before anything changes (valid JSON, criteria/options lists, supported types, at most 8 criteria); a bad file leaves the current decision untouched.
+- Deleting asks for confirmation, since it cannot be undone.
+
+### Testing done:
+- Save, save changes, save as new, open and delete; saved decisions survive a page reload.
+- Exported file includes topic and limits, and importing it back restores the same decision and result.
+- The repository's sample input file imports directly.
+- Invalid JSON, a non-object file and a categorical criterion are rejected with clear messages.
+
+---
+
+## Date: 2026-11-28 (CLI import/export)
+
+Added JSON import and export to the CLI, using the same file format as the web demo.
+
+### Changes made:
+- New menu option 3: load a decision from a JSON file and run it.
+- After a cloud-example or custom run, the CLI offers to save the decision as JSON (default name from the topic, asks before overwriting, creates missing folders).
+- Whole numbers typed in the CLI are kept as integers, so saved files read `1000` instead of `1000.0`.
+
+### Bug found and fixed:
+- `input_parser` reused the input's constraint list instead of copying it, and the engine appends top-level constraints to that list. So `run_engine()` changed the caller's dict, and saving after a run would have written limits twice. The parser now makes a copy; a test checks `run_engine()` leaves its input unchanged.
+
+### Testing done:
+- Unit tests for save/load round trip, missing folders, bad JSON, non-object files, missing files, UTF-8 BOM files (Windows editors), quoted paths and default file names.
+- Ran the CLI end to end: create → save → load with mode 3; missing file; overwrite prompt.
+- A file exported by the CLI imports into the web demo with the same result, and a web-demo export loads in the CLI.

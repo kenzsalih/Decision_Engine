@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Decision Companion Engine</title>
+  <meta name="description" content="Interactive demo of a deterministic multi-criteria decision engine: compare options across weighted criteria and see exactly why one wins.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Interactive demo</p>
+      <h1>Decision Companion Engine</h1>
+      <p class="lede">
+        Compare options across several criteria, filter out the ones that break your limits,
+        and get a ranked result with a full explanation of every score.
+        No randomness and no AI in the scoring: the same input always gives the same output.
+      </p>
+      <div class="hero-links">
+        <a class="btn btn-primary" href="#try">Try it</a>
+        <a class="btn" href="https://github.com/kenzsalih/Decision_Engine" target="_blank" rel="noopener">View source on GitHub</a>
+      </div>
+      <p class="note">
+        The main project is a Python command-line tool (<code>python main.py</code>).
+        This page runs the <strong>same Python engine</strong> in your browser through
+        Pyodide, so you can see it work without installing anything.
+      </p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="how" aria-labelledby="how-title">
+      <h2 id="how-title">How it works</h2>
+      <ol class="pipeline">
+        <li><span class="step-n">1</span><strong>Validate</strong><span>Rejects broken input early: missing values, wrong types, bad weights.</span></li>
+        <li><span class="step-n">2</span><strong>Parse</strong><span>Turns the JSON into typed data objects used by every later step.</span></li>
+        <li><span class="step-n">3</span><strong>Filter</strong><span>Removes options that break any limit (e.g. cost ≤ 120).</span></li>
+        <li><span class="step-n">4</span><strong>Normalize</strong><span>Rescales each criterion to 0–1 among the remaining options. For costs, lower is better.</span></li>
+        <li><span class="step-n">5</span><strong>Score</strong><span>Score = Σ weight × normalized value. Weights are rescaled to sum to 1.</span></li>
+        <li><span class="step-n">6</span><strong>Rank</strong><span>Highest score first. Scores within 0.000001 share a rank; ties are listed A–Z.</span></li>
+      </ol>
+    </section>
+
+    <section id="try" class="builder" aria-labelledby="try-title">
+      <div class="section-head">
+        <h2 id="try-title">Build a decision</h2>
+        <div class="actions">
+          <button type="button" class="btn" id="load-example">Cloud example</button>
+          <button type="button" class="btn" id="load-example-limits">Cloud example + limits</button>
+          <button type="button" class="btn" id="load-blank">Start blank</button>
+        </div>
+      </div>
+
+      <div class="history-bar">
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="save-decision">Save decision</button>
+          <button type="button" class="btn" id="save-new" hidden>Save as new</button>
+          <button type="button" class="btn" id="export-decision">Export JSON</button>
+          <button type="button" class="btn" id="import-decision">Import JSON</button>
+          <input type="file" id="import-file" accept=".json,application/json" hidden>
+        </div>
+        <span id="history-flash" class="flash" role="status" aria-live="polite"></span>
+      </div>
+
+      <details class="history" id="history">
+        <summary>My saved decisions (<span id="history-count">0</span>)</summary>
+        <p class="hint">Saved only in this browser on this device. Use Export to keep a file or move a decision to another device.</p>
+        <div id="history-list"></div>
+      </details>
+
+      <label class="field topic">
+        <span>Decision topic</span>
+        <input type="text" id="topic" placeholder="e.g. Which laptop should I buy?">
+      </label>
+
+      <div class="sub-head">
+        <h3>Criteria</h3>
+        <label class="toggle">
+          <input type="checkbox" id="use-weights">
+          <span>Use custom weights</span>
+        </label>
+      </div>
+      <p class="hint">Without custom weights, every scored criterion counts equally. A "filter only" criterion is used for limits but not scored.</p>
+      <div id="criteria" class="criteria"></div>
+      <button type="button" class="btn btn-ghost" id="add-criterion">+ Add criterion</button>
+
+      <div class="sub-head">
+        <h3>Options and their values</h3>
+      </div>
+      <div class="table-scroll">
+        <table class="values" id="values"></table>
+      </div>
+      <button type="button" class="btn btn-ghost" id="add-option">+ Add option</button>
+
+      <details class="json-view">
+        <summary>See the JSON sent to the engine</summary>
+        <p class="hint">This is the same structure the CLI builds from your answers before calling <code>run_engine()</code>.</p>
+        <pre id="json-out"></pre>
+      </details>
+    </section>
+
+    <section class="results" aria-labelledby="results-title" aria-live="polite">
+      <div class="section-head">
+        <h2 id="results-title">Result</h2>
+        <span id="engine-status" class="status">Loading the Python engine…</span>
+      </div>
+      <div id="results"></div>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <p>Decision Companion Engine · deterministic weighted-sum model · built with Python, runs here via Pyodide.</p>
+  </footer>
+
+  <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

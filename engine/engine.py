@@ -13,25 +13,24 @@ def run_engine(data: dict):
 
     criteria, options = parse_input(data)
 
-    constraints = data.get("constraints", [])
+    # Attach top-level constraints (e.g. from the CLI) to their criteria.
+    # The validator has already checked that every referenced criterion exists.
+    criterion_lookup = {c.name: c for c in criteria}
 
-    # Attach CLI constraints to criteria objects
-    for constraint in constraints:
-        cname = constraint["criterion"]
-
-        for c in criteria:
-            if c.name == cname:
-                if not hasattr(c, "constraints") or c.constraints is None:
-                    c.constraints = []
-                c.constraints.append(constraint)
-                
+    for constraint in data.get("constraints") or []:
+        criterion = criterion_lookup[constraint["criterion"]]
+        if criterion.constraints is None:
+            criterion.constraints = []
+        criterion.constraints.append(constraint)
 
     surviving_options = apply_constraints(criteria, options)
 
     if not surviving_options:
         return {
             "surviving": [],
-            "normalized": {}
+            "normalized": {},
+            "scored": {},
+            "ranked": []
         }
 
     normalized = normalize_all(criteria, surviving_options)

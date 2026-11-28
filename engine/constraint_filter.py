@@ -1,7 +1,20 @@
 # engine/constraint_filter.py
 
+"""
+Hard constraint filtering.
+
+- Constraints are evaluated on raw values, before normalization.
+- AND logic: an option must satisfy every constraint on every criterion.
+- Any criterion (required or not) may carry constraints.
+- Numeric comparisons use a float tolerance (EPSILON) so values such as
+  99.9000000001 vs 99.9 are not rejected because of floating-point noise.
+"""
+
 from typing import List
 from models.dataclasses import Criterion, Option
+
+
+EPSILON = 1e-6
 
 
 def apply_constraints(criteria: List[Criterion], options: List[Option]) -> List[Option]:
@@ -42,49 +55,37 @@ def _satisfies_all_constraints(
     return True
 
 
+def _is_number(x) -> bool:
+    return isinstance(x, (int, float)) and not isinstance(x, bool)
+
+
 def _check_constraint(value, constraint: dict) -> bool:
 
-    # Operator-based constraints
-    if "operator" in constraint:
-        operator = constraint["operator"]
+    if "operator" not in constraint:
+        raise ValueError("Invalid constraint format: missing 'operator'.")
 
-        if operator == ">=":
-            return value >= constraint["value"]
+    operator = constraint["operator"]
 
-        elif operator == "<=":
-            return value <= constraint["value"]
+    if operator == "between":
+        return (constraint["min"] - EPSILON) <= value <= (constraint["max"] + EPSILON)
 
-        elif operator == ">":
-            return value > constraint["value"]
+    target = constraint["value"]
 
-        elif operator == "<":
-            return value < constraint["value"]
+    if operator == "==":
+        if _is_number(value) and _is_number(target):
+            return abs(value - target) <= EPSILON
+        return value == target
 
-        elif operator == "==":
-            return value == constraint["value"]
+    if operator == ">=":
+        return value >= target - EPSILON
 
-        elif operator == "between":
-            return constraint["min"] <= value <= constraint["max"]
+    if operator == "<=":
+        return value <= target + EPSILON
 
-        else:
-            raise ValueError(f"Unsupported operator: {operator}")
+    if operator == ">":
+        return value > target + EPSILON
 
-    # Alternative schema support (future)
-    elif "type" in constraint:
-        constraint_type = constraint["type"]
-        target = constraint["value"]
+    if operator == "<":
+        return value < target - EPSILON
 
-        if constraint_type == "min":
-            return value >= target
-
-        elif constraint_type == "max":
-            return value <= target
-
-        elif constraint_type == "equals":
-            return value == target
-
-        else:
-            raise ValueError(f"Unsupported constraint type: {constraint_type}")
-
-    else:
-        raise ValueError("Invalid constraint format.")
+    raise ValueError(f"Unsupported operator: {operator}")

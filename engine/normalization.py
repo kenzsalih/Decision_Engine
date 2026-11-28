@@ -1,6 +1,3 @@
-from typing import List
-
-
 """
 Normalization module for Decision Companion Engine.
 
@@ -14,6 +11,10 @@ Follows engine rules:
 - Edge case max == min -> utility = 1
 - Fixed precision: 6 decimals
 """
+
+from typing import Dict, List
+
+from models.dataclasses import Criterion, Option
 
 
 class Normalizer:
@@ -48,8 +49,6 @@ class Normalizer:
 
         return normalized
 
-from typing import Dict, List
-from models.dataclasses import Criterion, Option
 
 
 def normalize_all(

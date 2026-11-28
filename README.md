@@ -55,7 +55,8 @@ Step-by-step:
 ## Main Design Decisions
 
 - Fully deterministic engine (no AI in scoring core).
-- Hard constraints eliminate options before normalization.
+- Hard constraints eliminate options before normalization (AND logic, any criterion can carry constraints).
+- Constraint comparisons use a float tolerance of 1e-6.
 - Required criteria are excluded from scoring.
 - Normalization computed only on surviving options.
 - Numeric criteria support benefit and cost modes.
@@ -64,7 +65,7 @@ Step-by-step:
 - Dense ranking method.
 - Tie tolerance = 1e-6.
 - Lexicographic secondary sorting (case-insensitive).
-- Full explainability via UtilityBreakdown.
+- Full explainability via UtilityBreakdown (per-criterion value, utility, weight and contribution), printed as a table by the CLI.
 
 ---
 
@@ -74,7 +75,9 @@ Step-by-step:
 - No cross-criterion conditional logic.
 - Either all non-required criteria define weights or none.
 - If none define weights → equal weights.
-- Zero weights are invalid.
+- Zero and negative weights are invalid.
+- Supported criterion types: numeric and boolean (categorical is planned, not yet supported).
+- Option names and criterion names must be unique.
 - Required criteria act only as hard filters.
 
 ---
@@ -110,8 +113,8 @@ Core deterministic engine is now complete and stable.
 1. **Clone the repository**
 
    ```bash
-   git clone https://github.com/kenzsalih/decision-companion-engine
-   cd "Decision Companion Engine"
+   git clone https://github.com/kenzsalih/Decision_Engine
+   cd Decision_Engine
    ```
 
 2. **Verify Python installation**
@@ -124,7 +127,11 @@ Core deterministic engine is now complete and stable.
 
 3. **No external dependencies required**
 
-   This project uses only Python standard libraries, so no additional packages need to be installed.
+   The engine and CLI use only the Python standard library. Running the test suite needs `pytest`:
+
+   ```bash
+   pip install pytest
+   ```
 
 4. **Verify installation**
 
@@ -153,7 +160,7 @@ python main.py
 You will see two modes:
 
 1. Run cloud provider example  
-   Loads the predefined cloud provider dataset and allows selecting which criteria to use.
+   Loads the predefined cloud provider dataset and allows selecting which criteria to use, optional weights, whether to keep the example's built-in constraints, and extra constraints.
 
 2. Create your own decision  
    The CLI asks for:
@@ -165,7 +172,47 @@ You will see two modes:
    - values for each option
    - optional constraints
 
+3. Load a decision from a JSON file  
+   Asks for a file path (quotes from Windows "Copy as path" are fine) and runs the engine on it. Works with files saved by the CLI, files exported from the web demo, and `sample_inputs/cloud_provider_selection.json`.
+
 The CLI converts the inputs into the same JSON structure expected by the engine and runs the full pipeline.
+
+After modes 1 and 2 show their results, the CLI offers to **save the decision to a JSON file** (default name based on the topic, e.g. `choosing-a-cloud-provider.json`; it asks before overwriting). The file uses the engine's input format, so it can be loaded again with mode 3 or imported into the web demo, and the other way round.
+
+---
+
+## Web Demo (optional extra)
+
+The CLI is the main way to use the project. The `web/` folder adds a small website so anyone can see the engine work without installing Python.
+
+- It runs the **same Python engine** (`engine/*.py`) in the browser using [Pyodide](https://pyodide.org). The engine logic is not rewritten in JavaScript, so results match the CLI exactly.
+- `web/bridge.py` calls `run_engine()` and converts the result to JSON for the page. It also explains why each eliminated option was removed.
+- The page lets you load the cloud provider example (with or without its limits) or build your own decision, and shows the ranking, a contribution bar per option, the full calculation table, and the exact JSON sent to the engine.
+
+### Saved decisions, export and import
+
+- **Save decision** keeps the current decision in the browser's local storage, so it is still there after closing the tab. **My saved decisions** lists them with Open, Export and Delete. Once a saved decision is open, **Save changes** updates it and **Save as new** makes a copy.
+- Saved decisions stay in that one browser on that one device; there are no accounts or servers.
+- **Export JSON** downloads the current decision as a file, and **Import JSON** loads one back. Files use the engine's own input format (the same structure as `sample_inputs/cloud_provider_selection.json`), so you can also import the sample file directly. Use export/import to back up a decision or move it to another device.
+
+### Run it locally
+
+From the project root:
+
+```bash
+python -m http.server 8000
+```
+
+Then open http://localhost:8000/web/ (opening `index.html` directly from disk will not work, because the browser has to fetch the engine files).
+
+### Publish it on GitHub Pages
+
+1. Push the repository to GitHub.
+2. In the repository, go to **Settings → Pages**.
+3. Under **Build and deployment**, choose **Deploy from a branch**, pick `main` and the `/ (root)` folder, and save.
+4. After a minute the demo is live at `https://kenzsalih.github.io/Decision_Engine/web/`.
+
+The first visit downloads Pyodide (about 10 MB), so it takes a few seconds to load; later visits are cached.
 
 ---
 
@@ -176,7 +223,7 @@ If I had more time to continue working on this project, there are several things
 ### Improving Usability
 
 - **Web Interface**  
-  Currently the system runs only through the command line. In the future, building a web interface using something like React or Vue would make it much easier to use.
+  A browser demo now exists in `web/` (see *Web Demo* above). A fuller web app could add saved decisions, sharing links and user accounts.
 
 - **Mobile Version**  
   Another useful improvement would be a mobile version. Having the ability to use the decision engine on a phone could be helpful when making quick decisions on the go.
@@ -184,10 +231,10 @@ If I had more time to continue working on this project, there are several things
 ### Additional Features
 
 - **Data Visualization**  
-  Right now the engine outputs numerical results and rankings. Adding charts such as bar graphs, radar charts, or heatmaps would make it easier to understand how each option performs across different criteria.
+  The web demo shows a contribution bar for each option. Radar charts or heatmaps comparing all options across all criteria would make the comparison even easier to read.
 
 - **Decision History and Templates**  
-  It would also be useful to allow users to save decision structures as templates. This way, if someone frequently evaluates similar decisions, they wouldn’t need to recreate everything from scratch.
+  The web demo can now save decisions in the browser and export/import them as JSON. The CLI loads and saves the same JSON files. A next step would be syncing history across devices, which needs accounts and a server.
   
 - **Export Options**  
   Another improvement would be adding export functionality. For example, generating a PDF report or exporting the results to Excel would make it easier to share the results with others or include them in reports.

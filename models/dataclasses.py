@@ -5,7 +5,7 @@ from typing import Any, Dict, List, Optional
 @dataclass
 class Criterion:
     name: str
-    type: str  # numeric | categorical | boolean
+    type: str  # numeric | boolean  (categorical is planned, not yet supported)
     weight: Optional[float]
     required: bool
     goal: Optional[str] = None  # "benefit" | "cost"

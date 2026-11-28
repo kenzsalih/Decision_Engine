@@ -1,15 +1,19 @@
 Input JSON
     ↓
-Validator Layer
+Validator Layer          (engine/validator.py)
     ↓
-Constraint Filter
+Input Parser             (engine/input_parser.py → dataclasses)
     ↓
-Normalization
+Constraint Filter        (engine/constraint_filter.py)
     ↓
-Scoring
+Normalization            (engine/normalization.py)
     ↓
-Ranking
+Scoring                  (engine/scoring.py → UtilityBreakdown per criterion)
     ↓
-Explanation Generator
+Ranking                  (engine/ranking.py)
     ↓
-Final Ranked Output
+Final Ranked Output + Explanation table (cli_interface.py)
+
+Note: there is no separate explanation module. The explanation is the
+UtilityBreakdown produced during scoring (raw value, utility, weight and
+contribution for every criterion), which the CLI prints for each option.

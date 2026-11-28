@@ -17,7 +17,9 @@ def parse_input(data: Dict[str, Any]) -> Tuple[List[Criterion], List[Option]]:
             weight=c.get("weight"),
             required=c.get("required", False),
             goal=c.get("goal"),
-            constraints=c.get("constraints", [])
+            # defensive copy: the engine appends top-level constraints to this
+            # list, which must not leak back into the caller's input dict
+            constraints=list(c.get("constraints") or [])
         )
         for c in data["criteria"]
     ]
